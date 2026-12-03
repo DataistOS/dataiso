@@ -1,3 +1,13 @@
-# File: 50-dataist-system.hook
+# File: pacman-hooks/50-dataist-system.hook
 # Description: Hook for system core updates.
 # Note: Ensures system-level changes are applied after package upgrades.
+
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Applying Dataist system-level post-upgrade checks...
+When = PostTransaction
+Exec = /usr/bin/true

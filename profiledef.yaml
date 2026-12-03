@@ -25,11 +25,11 @@ bootmodes:
 # Explicit file permissions applied inside airootfs during image assembly.
 file_permissions:
   - path: /usr/local/bin/setup.sh
-    mode: 0755
+    mode: "0755"
   - path: /usr/local/bin/bridge.sh
-    mode: 0755
+    mode: "0755"
   - path: /usr/local/bin/init.sh
-    mode: 0755
+    mode: "0755"
 
 # Systemd units enabled by default in the live/target image.
 services:

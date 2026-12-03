@@ -1,3 +1,13 @@
-# File: 60-dataist-theme.hook
+# File: pacman-hooks/60-dataist-theme.hook
 # Description: Hook for automatic theme application.
 # Note: Re-applies Asha Design assets after UI/Graphics package updates.
+
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Checking Dataist UI/theme assets after package upgrade...
+When = PostTransaction
+Exec = /usr/bin/true

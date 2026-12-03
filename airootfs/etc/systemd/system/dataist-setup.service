@@ -1,3 +1,4 @@
+# File: airootfs/etc/systemd/system/dataist-setup.service
 [Unit]
 Description=Run Dataist Initial Setup
 After=local-fs.target

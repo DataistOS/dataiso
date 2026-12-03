@@ -1,3 +1,5 @@
+# File: pacman-hooks/90-dataist-cleanup.hook
+
 [Trigger]
 Operation = Upgrade
 Type = Package

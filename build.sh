@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# File: build.sh
 #
 # Orchestrates ecosystem .deb packaging, offline package cache synchronization,
 # and ISO image generation for Dataist OS.
@@ -27,7 +28,7 @@ if [[ "$BUILD_DEB_ECOSYSTEM" == "1" ]]; then
         echo "Starting ecosystem .deb build..."
         # Run as the original non-root sudo caller so user Flutter/Pub paths apply.
         if [[ -n "${SUDO_USER:-}" && "$SUDO_USER" != "root" ]]; then
-            su - "$SUDO_USER" -c "PATH=\"\$PATH\" bash '$ECOSYSTEM_SCRIPT'"
+            su -l "$SUDO_USER" -c "export PATH=\"$PATH:\$HOME/.pub-cache/bin\"; bash '$ECOSYSTEM_SCRIPT'"
         else
             bash "$ECOSYSTEM_SCRIPT"
         fi

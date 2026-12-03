@@ -1,0 +1,34 @@
+# File: airootfs/etc/calamares/branding/dataist/branding.desc
+---
+componentName: dataist
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 860px,540px
+windowPlacement: center
+
+strings:
+  productName: DataistOS
+  shortProductName: DataistOS
+  version: "0.3.0"
+  shortVersion: "0.3.0"
+  versionedName: DataistOS 0.3.0
+  shortVersionedName: DataistOS 0.3.0
+  bootloaderEntryName: DataistOS
+  productUrl: https://github.com/DataistOS
+  supportUrl: https://github.com/DataistOS/dataiso
+  knownIssuesUrl: https://github.com/DataistOS/dataiso/issues
+  releaseNotesUrl: https://github.com/DataistOS/dataiso/releases
+
+images:
+  productLogo: "logo.png"
+  productIcon: "logo.png"
+  productWelcome: "logo.png"
+
+style:
+  sidebarBackground: "#161922"
+  sidebarText: "#e6edf3"
+  sidebarTextSelect: "#ffffff"
+  sidebarTextCurrent: "#58a6ff"
+  sidebarTextHighlight: "#79c0ff"

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-#
+# File: pkg-cache/sync-offline-repo.sh
 # Synchronizes Arch Linux packages into a local offline repository and injects
 # them into airootfs for offline or reduced-download Dataist OS installations.
-#
 # Reads target package names from packages.x86_64, downloads packages and
 # dependencies into a staging directory using pacman -Sw, builds/updates a local
 # pacman database via repo-add under pkg-cache/repo, and optionally syncs the

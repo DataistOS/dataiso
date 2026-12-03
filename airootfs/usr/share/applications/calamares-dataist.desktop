@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install DataistOS
+Comment=Install DataistOS graphical wizard
+Exec=pkexec calamares
+Icon=calamares
+Terminal=false
+Categories=System;

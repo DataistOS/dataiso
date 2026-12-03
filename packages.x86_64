@@ -1,3 +1,5 @@
+# File: packages.x86_64
+
 # --- Core System ---
 base
 linux
@@ -7,6 +9,17 @@ mkinitcpio
 # --- Bootloader ---
 grub
 efibootmgr
+
+# --- Partitioning & Filesystems ---
+parted
+gptfdisk
+dosfstools
+mtools
+e2fsprogs
+btrfs-progs
+
+# --- Installer ---
+calamares
 
 # --- Networking ---
 networkmanager
@@ -28,10 +41,6 @@ util-linux
 systemd
 systemd-sysvcompat
 
-# --- File System Support ---
-dosfstools
-mtools
-
 # --- Graphics & Display ---
 mesa
 xf86-video-intel
@@ -47,14 +56,3 @@ dunst
 kitty
 rofi-wayland
 sddm
-
-# Build output and temporary files
-work/
-out/
-.tmp/
-*.iso
-*.img
-*.log
-
-# System files that should not be tracked (if any)
-.DS_Store

@@ -31,6 +31,7 @@ ecosystem-build/artifacts/
 .vscode/
 # IntelliJ / WebStorm project files
 .idea/
+.TODO.md
 *.iml
 
 # --- System and OS specific ---

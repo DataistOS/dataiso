@@ -1,17 +1,23 @@
-#!/bin/bash
-# File: bridge.sh
+#!/usr/bin/env bash
+# File: airootfs/usr/local/bin/bridge.sh
 # Description: Bridge logic for the Dataist ecosystem.
-# Note: Manages connectivity and inter-service communication.
+# Note: Manages connectivity and inter-service communication without blocking offline installs.
+
+set -uo pipefail
 
 LOG_FILE="/var/log/dataist-bridge.log"
 
 log() {
-    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
+    mkdir -p "$(dirname "$LOG_FILE")"
+    printf '[%s] %s\n' "$(date +'%Y-%m-%d %H:%M:%S')" "$1" | tee -a "$LOG_FILE"
 }
 
 check_connection() {
     log "Checking ecosystem connectivity..."
-    if ping -c 1 8.8.8.8 &> /dev/null; then
+    if command -v curl >/dev/null 2>&1 && curl -fsSIL --max-time 3 https://archlinux.org >/dev/null 2>&1; then
+        log "Connection status: Online"
+        return 0
+    elif command -v ping >/dev/null 2>&1 && ping -c 1 -W 2 8.8.8.8 >/dev/null 2>&1; then
         log "Connection status: Online"
         return 0
     else
@@ -25,7 +31,7 @@ init_bridge() {
     if check_connection; then
         log "Bridge established successfully."
     else
-        log "Bridge initialization failed. Retrying..."
+        log "Offline mode detected; skipping online bridge handshake cleanly."
     fi
 }
 
