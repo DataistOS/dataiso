@@ -1,21 +1,38 @@
-#!/bin/bash
-# File: init.sh
-# Description: Initialization script for Dormuz services.
-# Note: Manages the startup sequence of specialized project services.
+#!/usr/bin/env bash
+# File: airootfs/usr/local/bin/init.sh
+#
+# Initializes Dormuz runtime services and logs startup status for Dataist OS.
 
-LOG_FILE="/var/log/dataist-init.log"
+set -euo pipefail
 
+readonly LOG_FILE="/var/log/dataist-init.log"
+
+#######################################
+# Append a timestamped message to stdout and the initialization log file.
+# Arguments:
+#   $1: Log message text.
+#######################################
 log() {
-    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
+    mkdir -p "$(dirname "$LOG_FILE")"
+    printf '[%s] %s\n' "$(date +'%Y-%m-%d %H:%M:%S')" "$1" | tee -a "$LOG_FILE"
 }
 
+#######################################
+# Start specialized Dormuz services in order.
+#######################################
 start_services() {
     log "Starting Dormuz services..."
-    # اینجا می‌توانید سرویس‌های خاص خود را استارت بزنید
-    # مثال: systemctl start dormuz-daemon
-    log "Dormuz services are running."
+    # Add service startup commands here when Dormuz units are ready, for example:
+    # systemctl start dormuz-daemon.service
+    log "Dormuz services initialization finished."
 }
 
-# Ensure environment is ready
-log "Dormuz environment check..."
-start_services
+#######################################
+# Verify runtime environment and start Dormuz services.
+#######################################
+main() {
+    log "Dormuz environment check..."
+    start_services
+}
+
+main "$@"

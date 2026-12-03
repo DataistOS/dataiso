@@ -1,3 +1,15 @@
+# Ignore host package cache directories, temporary downloads, and local repo
+# archives/databases so large pacman artifacts do not bloat Git history.
+/pkg-cache/repo/
+/pkg-cache/tmp/
+/pkg-cache/*.pkg.tar.*
+/pkg-cache/*.db*
+
+# Ignore synced offline repository payloads injected into airootfs during builds
+# while keeping directory structure or future explicit files if needed.
+/airootfs/var/cache/dataist-repo/*
+!/airootfs/var/cache/dataist-repo/.gitkeep
+
 # --- Build artifacts ---
 # Generated files from archiso build process
 work/

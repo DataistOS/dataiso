@@ -1,16 +1,28 @@
+# File: profiledef.yaml
+#
+# Defines mkarchiso build metadata, boot modes, file permissions, and enabled
+# systemd units for Dataist OS ISO image generation.
+
+# Core ISO image identity and versioning metadata.
 iso_name: dataist-os
 iso_label: DATAIST_2026
 iso_publisher: Dataist Project
 iso_application: Dataist Infrastructure Factory
 iso_version: 0.1.0
 install_dir: arch
+
+# Target output artifact formats supported by mkarchiso.
 buildmodes:
   - iso
+
+# Supported legacy BIOS (Syslinux) and UEFI (systemd-boot) boot loaders.
 bootmodes:
   - bios.syslinux.mbr
   - bios.syslinux.eltorito
   - uefi-x64.systemd-boot.esp
   - uefi-x64.systemd-boot.eltorito
+
+# Explicit file permissions applied inside airootfs during image assembly.
 file_permissions:
   - path: /usr/local/bin/setup.sh
     mode: 0755
@@ -19,5 +31,6 @@ file_permissions:
   - path: /usr/local/bin/init.sh
     mode: 0755
 
+# Systemd units enabled by default in the live/target image.
 services:
-      - systemd: dataist-setup.service
+  - systemd: dataist-setup.service

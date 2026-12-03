@@ -1,24 +1,71 @@
-#!/bin/bash
-# File: setup.sh
-# Description: Dataist system setup script.
-# Note: Performs initial configuration and enables graphical display.
+#!/usr/bin/env bash
+# File: airootfs/usr/local/bin/setup.sh
+#
+# Performs initial Dataist OS system setup, verifies the offline package
+# repository at /var/cache/dataist-repo, enables core services, and prepares
+# default user directories.
 
-LOG_FILE="/var/log/dataist-setup.log"
+set -euo pipefail
 
+readonly LOG_FILE="/var/log/dataist-setup.log"
+readonly OFFLINE_REPO_DIR="/var/cache/dataist-repo"
+readonly TARGET_USER="dataist"
+
+#######################################
+# Append a timestamped message to stdout and the setup log file.
+# Arguments:
+#   $1: Log message text.
+#######################################
 log() {
-    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
+    mkdir -p "$(dirname "$LOG_FILE")"
+    printf '[%s] %s\n' "$(date +'%Y-%m-%d %H:%M:%S')" "$1" | tee -a "$LOG_FILE"
 }
 
-log "Starting Dataist system setup..."
+#######################################
+# Check whether the bundled offline pacman repository is available.
+# Globals:
+#   OFFLINE_REPO_DIR
+#######################################
+check_offline_repo() {
+    if [[ -d "$OFFLINE_REPO_DIR" ]]; then
+        log "Offline repository detected at $OFFLINE_REPO_DIR."
+    else
+        log "Warning: Offline repository not found at $OFFLINE_REPO_DIR; package operations may require network access."
+    fi
+}
 
-# 1. Enable essential services
-log "Enabling NetworkManager and SDDM..."
-systemctl enable NetworkManager.service
-systemctl enable sddm.service
+#######################################
+# Enable required system services for networking and graphical login.
+#######################################
+enable_services() {
+    log "Enabling NetworkManager and SDDM..."
+    systemctl enable NetworkManager.service
+    systemctl enable sddm.service
+}
 
-# 2. Setup user directories
-log "Creating default user directories..."
-mkdir -p /home/dataist/Documents /home/dataist/Pictures
+#######################################
+# Create default directories for the Dataist user and fix ownership.
+# Globals:
+#   TARGET_USER
+#######################################
+setup_user_directories() {
+    log "Creating default user directories..."
+    mkdir -p "/home/${TARGET_USER}/Documents" "/home/${TARGET_USER}/Pictures"
 
-# 3. Finalization
-log "System configuration completed successfully."
+    if id "$TARGET_USER" >/dev/null 2>&1; then
+        chown -R "${TARGET_USER}:${TARGET_USER}" "/home/${TARGET_USER}"
+    fi
+}
+
+#######################################
+# Run the initial Dataist system configuration sequence.
+#######################################
+main() {
+    log "Starting Dataist system setup..."
+    check_offline_repo
+    enable_services
+    setup_user_directories
+    log "System configuration completed successfully."
+}
+
+main "$@"

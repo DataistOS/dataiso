@@ -1,6 +1,7 @@
 [Unit]
 Description=Run Dataist Initial Setup
-After=network.target
+After=local-fs.target
+Wants=local-fs.target
 
 [Service]
 Type=oneshot

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0] - 2026-12-03
+
+### Added
+- Add `pkg-cache/sync-offline-repo.sh` to automate downloading Arch packages, building a local `pacman` database with `repo-add`, and injecting it into `airootfs/var/cache/dataist-repo/`.
+- Add `airootfs/var/cache/dataist-repo/.gitkeep` to preserve the target offline repository mount point in version control while ignoring cached package artifacts in `.gitignore`.
+
+### Changed
+- Configure `[dataist-local]` repository in `pacman.conf` with priority over upstream mirrors (`file:///var/cache/dataist-repo`).
+- Integrate conditional offline repository synchronization (`SYNC_OFFLINE_REPO`) into `build.sh`.
+- Update `airootfs/usr/local/bin/setup.sh` to verify local offline repository availability and ensure proper `/home/dataist` directory ownership.
+- Standardize `airootfs/usr/local/bin/init.sh`, `profiledef.yaml`, and `pacman.conf` with Google-style documentation, fix YAML indentation in `file_permissions`, and update `dataist-setup.service` to depend on `local-fs.target` for offline-first boot execution.
+- Bump project version to `0.3.0`.
+
 ## [0.2.1] - 2026-11-26
 
 ### Added
