@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.1] - 2026-12-05
+
+### Added
+- Added `upupa-bundle` target support in `ecosystem-build/build-all-deb.sh` to build the Go backend (`upupa_backend`) and Flutter Linux release bundle (`upupa_frontend`) together into a single `upupa_<version>_amd64.deb` package, including `/usr/local/bin/upupa-backend`, `/usr/local/bin/upupa`, `/usr/share/applications/upupa.desktop`, and `/var/lib/upupa` runtime directory setup.
+- Registered the `upupa` target in `ecosystem-build/targets.conf`.
+
+### Changed
+- Bumped `VERSION` to `0.4.1`.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
