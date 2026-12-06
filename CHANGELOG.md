@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0] - 2026-12-06
+
+### Added
+- Modularized `.deb` build logic under `ecosystem-build/builders/` with `flutter.sh`, `upupa-bundle.sh`, and `humanager-bundle.sh`.
+- Added `ecosystem-build/bundles.conf` to externalize multi-component directory, binary, and config path mappings (`anatomy_tree.json`, Go daemon/backend targets, and Flutter Linux frontends).
+- Added `humanager` (`humanager-bundle`) target configuration in `ecosystem-build/targets.conf` and packaged `humanager-daemon` alongside `anatomy_tree.json` and the Flutter Linux bundle.
+
+### Changed
+- Refactored `ecosystem-build/build-all-deb.sh` to dynamically load `builders/*.sh` and parse `bundles.conf` instead of embedding monolithic build routines.
+- Fixed Debian package hyphen normalization (`${pkg_name//_/-}`) in Flutter and bundle packaging logic.
+- Updated `VERSION` to `0.5.0`.
+
 ## [0.4.1] - 2026-12-05
 
 ### Added

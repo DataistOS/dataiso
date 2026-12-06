@@ -3,9 +3,9 @@
 # Builds .deb packages for configured Dataist ecosystem repositories.
 #
 # Scans repository directories under REPOS_ROOT, validates VERSION metadata and
-# target entries in targets.conf, compiles supported targets (such as Flutter
-# Linux release bundles and combined Go + Flutter UpUpa bundles), packages them
-# into Debian archives, and writes a machine-readable summary report.
+# target entries in targets.conf, loads modular builders and bundle path
+# mappings, compiles supported targets, packages them into Debian archives, and
+# writes a machine-readable summary report.
 
 set -uo pipefail
 
@@ -16,6 +16,8 @@ DEFAULT_REPOS_ROOT="$(cd "$DATAISO_ROOT/.." && pwd)"
 REPOS_ROOT="${1:-${REPOS_ROOT:-$DEFAULT_REPOS_ROOT}}"
 
 CONF_FILE="$SCRIPT_DIR/targets.conf"
+BUNDLES_CONF_FILE="$SCRIPT_DIR/bundles.conf"
+BUILDERS_DIR="$SCRIPT_DIR/builders"
 OUT_DEB_DIR="$SCRIPT_DIR/artifacts/deb"
 REPORT_FILE="$SCRIPT_DIR/artifacts/build-report.txt"
 WORK_BASE="/tmp/dataiso_ecosystem_build"
@@ -101,11 +103,30 @@ is_target_filtered() {
     return 1
 }
 
+#######################################
+# Resolve Flutter dependencies using proxychains when available.
+# Arguments:
+#   None.
+# Returns:
+#   Exit status of the underlying dependency resolution command.
+#######################################
+run_flutter_pub_get() {
+    if command -v proxychains4 >/dev/null 2>&1; then
+        proxychains4 sh -c 'flutter pub get'
+    elif command -v proxychains >/dev/null 2>&1; then
+        # Filter noisy ld.so preload warnings emitted by proxychains3.
+        proxychains sh -c 'flutter pub get' 2> >(grep -v "ERROR: ld.so: object 'libproxychains.so.3'" >&2 || true)
+    else
+        flutter pub get
+    fi
+}
+
 declare -A TARGET_TYPE
 declare -A TARGET_ENABLED
 declare -A TARGET_BIN
 declare -A TARGET_CAT
 declare -A TARGET_DESC
+declare -A BUNDLE_CFG
 
 # Parse pipe-delimited target definitions while ignoring comments and blanks.
 while IFS='|' read -r raw_name raw_type raw_enabled raw_bin raw_cat raw_desc || [[ -n "${raw_name:-}" ]]; do
@@ -129,250 +150,24 @@ while IFS='|' read -r raw_name raw_type raw_enabled raw_bin raw_cat raw_desc || 
     TARGET_DESC["$name"]="$pdesc"
 done < "$CONF_FILE"
 
-#######################################
-# Resolve Flutter dependencies using proxychains when available.
-# Arguments:
-#   None.
-# Returns:
-#   Exit status of the underlying dependency resolution command.
-#######################################
-run_flutter_pub_get() {
-    if command -v proxychains4 >/dev/null 2>&1; then
-        proxychains4 sh -c 'flutter pub get'
-    elif command -v proxychains >/dev/null 2>&1; then
-        # Filter noisy ld.so preload warnings emitted by proxychains3.
-        proxychains sh -c 'flutter pub get' 2> >(grep -v "ERROR: ld.so: object 'libproxychains.so.3'" >&2 || true)
-    else
-        flutter pub get
-    fi
-}
+# Load optional bundle path mappings from bundles.conf.
+if [[ -f "$BUNDLES_CONF_FILE" ]]; then
+    while IFS='=' read -r raw_key raw_val || [[ -n "${raw_key:-}" ]]; do
+        key="$(trim_edges "${raw_key:-}")"
+        val="$(trim_edges "${raw_val:-}")"
+        [[ -z "$key" || "${key:0:1}" == "#" ]] && continue
+        BUNDLE_CFG["$key"]="$val"
+    done < "$BUNDLES_CONF_FILE"
+fi
 
-#######################################
-# Build a Flutter Linux release bundle and package it as an amd64 .deb archive.
-# Globals:
-#   OUT_DEB_DIR
-#   WORK_BASE
-# Arguments:
-#   $1: Repository directory path.
-#   $2: Package name.
-#   $3: Package version.
-#   $4: Executable binary name inside the release bundle.
-#   $5: Desktop entry Categories value.
-#   $6: Package description.
-# Returns:
-#   0 on success, 1 on missing tools, build failure, or missing artifacts.
-#######################################
-build_flutter_deb() {
-    local repo_dir="$1"
-    local pkg_name="$2"
-    local version="$3"
-    local bin_name="$4"
-    local categories="$5"
-    local description="$6"
-
-    local arch="amd64"
-    local bundle_dir="$repo_dir/build/linux/x64/release/bundle"
-    local pkg_root="$WORK_BASE/pkg_${pkg_name}_${version}_${arch}"
-    local out_deb="$OUT_DEB_DIR/${pkg_name}_${version}_${arch}.deb"
-
-    if ! command -v flutter >/dev/null 2>&1; then
-        echo "${C_RED}❌ [$pkg_name] 'flutter' command not found in PATH.${C_RESET}" >&2
-        return 1
-    fi
-
-    if ! command -v dpkg-deb >/dev/null 2>&1; then
-        echo "${C_RED}❌ [$pkg_name] 'dpkg-deb' command not found in PATH.${C_RESET}" >&2
-        return 1
-    fi
-
-    (
-        cd "$repo_dir" || exit 1
-        run_flutter_pub_get
-        flutter build linux --release
-    ) || return 1
-
-    if [[ ! -d "$bundle_dir" ]]; then
-        echo "${C_RED}❌ [$pkg_name] Bundle directory not found: $bundle_dir${C_RESET}" >&2
-        return 1
-    fi
-
-    if [[ ! -f "$bundle_dir/$bin_name" ]]; then
-        echo "${C_RED}❌ [$pkg_name] Binary not found inside bundle: $bundle_dir/$bin_name${C_RESET}" >&2
-        return 1
-    fi
-
-    rm -rf "$pkg_root"
-    mkdir -p \
-        "$pkg_root/DEBIAN" \
-        "$pkg_root/opt/$pkg_name" \
-        "$pkg_root/usr/local/bin" \
-        "$pkg_root/usr/share/applications"
-
-    cp -r "$bundle_dir/"* "$pkg_root/opt/$pkg_name/"
-
-    cat <<EOF > "$pkg_root/DEBIAN/control"
-Package: $pkg_name
-Version: $version
-Section: utils
-Priority: optional
-Architecture: $arch
-Maintainer: DataistOS <support@dataist.ir>
-Description: $description
- Built by Dataiso ecosystem build pipeline ($pkg_name).
-EOF
-
-    cat <<EOF > "$pkg_root/usr/local/bin/$pkg_name"
-#!/usr/bin/env bash
-exec /opt/$pkg_name/$bin_name "\$@"
-EOF
-    chmod +x "$pkg_root/usr/local/bin/$pkg_name"
-
-    cat <<EOF > "$pkg_root/usr/share/applications/$pkg_name.desktop"
-[Desktop Entry]
-Name=${pkg_name^}
-Comment=$description
-Exec=/usr/local/bin/$pkg_name
-Terminal=false
-Type=Application
-Categories=$categories
-EOF
-
-    dpkg-deb --build "$pkg_root" "$out_deb" >/dev/null
-}
-
-#######################################
-# Build Go backend (upupa_backend) and Flutter Linux frontend
-# (upupa_frontend) into a single amd64 .deb archive.
-# Globals:
-#   OUT_DEB_DIR
-#   WORK_BASE
-# Arguments:
-#   $1: Repository directory path.
-#   $2: Package name.
-#   $3: Package version.
-#   $4: Frontend wrapper binary name.
-#   $5: Desktop entry Categories value.
-#   $6: Package description.
-# Returns:
-#   0 on success, 1 on missing tools, build failure, or missing artifacts.
-#######################################
-build_upupa_combined_deb() {
-    local repo_dir="$1"
-    local pkg_name="$2"
-    local version="$3"
-    local bin_name="$4"
-    local categories="$5"
-    local description="$6"
-
-    local arch="amd64"
-    local backend_dir="$repo_dir/upupa_backend"
-    local frontend_dir="$repo_dir/upupa_frontend"
-    local bundle_dir="$frontend_dir/build/linux/x64/release/bundle"
-    local backend_bin_path="$WORK_BASE/${pkg_name}_backend_bin"
-    local pkg_root="$WORK_BASE/pkg_${pkg_name}_${version}_${arch}"
-    local out_deb="$OUT_DEB_DIR/${pkg_name}_${version}_${arch}.deb"
-
-    for cmd_req in go flutter dpkg-deb; do
-        if ! command -v "$cmd_req" >/dev/null 2>&1; then
-            echo "${C_RED}❌ [$pkg_name] '$cmd_req' command not found in PATH.${C_RESET}" >&2
-            return 1
-        fi
+# Load modular builder scripts from BUILDERS_DIR.
+if [[ -d "$BUILDERS_DIR" ]]; then
+    for builder_file in "$BUILDERS_DIR"/*.sh; do
+        [[ -f "$builder_file" ]] || continue
+        # shellcheck source=/dev/null
+        source "$builder_file"
     done
-
-    if [[ ! -d "$backend_dir" ]]; then
-        echo "${C_RED}❌ [$pkg_name] Backend directory not found: $backend_dir${C_RESET}" >&2
-        return 1
-    fi
-
-    if [[ ! -d "$frontend_dir" ]]; then
-        echo "${C_RED}❌ [$pkg_name] Frontend directory not found: $frontend_dir${C_RESET}" >&2
-        return 1
-    fi
-
-    rm -f "$backend_bin_path"
-
-    (
-        cd "$backend_dir" || exit 1
-        CGO_ENABLED=1 go build -o "$backend_bin_path" ./cmd
-    ) || return 1
-
-    if [[ ! -f "$backend_bin_path" ]]; then
-        echo "${C_RED}❌ [$pkg_name] Backend binary was not created: $backend_bin_path${C_RESET}" >&2
-        return 1
-    fi
-
-    (
-        cd "$frontend_dir" || exit 1
-        run_flutter_pub_get
-        flutter build linux --release
-    ) || return 1
-
-    if [[ ! -d "$bundle_dir" ]]; then
-        echo "${C_RED}❌ [$pkg_name] Bundle directory not found: $bundle_dir${C_RESET}" >&2
-        return 1
-    fi
-
-    local frontend_exec="$bundle_dir/upupa_frontend"
-    if [[ ! -f "$frontend_exec" ]]; then
-        frontend_exec="$(find "$bundle_dir" -maxdepth 1 -type f -executable ! -name '*.so*' | head -n 1 || true)"
-    fi
-
-    if [[ -z "$frontend_exec" || ! -f "$frontend_exec" ]]; then
-        echo "${C_RED}❌ [$pkg_name] Frontend executable not found inside bundle: $bundle_dir${C_RESET}" >&2
-        return 1
-    fi
-    local frontend_exec_name
-    frontend_exec_name="$(basename "$frontend_exec")"
-
-    rm -rf "$pkg_root"
-    mkdir -p \
-        "$pkg_root/DEBIAN" \
-        "$pkg_root/opt/$pkg_name/bin" \
-        "$pkg_root/opt/$pkg_name/frontend" \
-        "$pkg_root/var/lib/$pkg_name" \
-        "$pkg_root/usr/local/bin" \
-        "$pkg_root/usr/share/applications"
-
-    install -m 755 "$backend_bin_path" "$pkg_root/opt/$pkg_name/bin/${pkg_name}-backend"
-    cp -r "$bundle_dir/"* "$pkg_root/opt/$pkg_name/frontend/"
-
-    cat <<EOF > "$pkg_root/DEBIAN/control"
-Package: $pkg_name
-Version: $version
-Section: utils
-Priority: optional
-Architecture: $arch
-Maintainer: DataistOS <support@dataist.ir>
-Description: $description
- Combined Go backend and Flutter Linux frontend built by Dataiso ecosystem build pipeline ($pkg_name).
-EOF
-
-    cat <<EOF > "$pkg_root/usr/local/bin/${pkg_name}-backend"
-#!/usr/bin/env bash
-mkdir -p /var/lib/$pkg_name
-cd /var/lib/$pkg_name || exit 1
-exec /opt/$pkg_name/bin/${pkg_name}-backend "\$@"
-EOF
-    chmod +x "$pkg_root/usr/local/bin/${pkg_name}-backend"
-
-    cat <<EOF > "$pkg_root/usr/local/bin/$bin_name"
-#!/usr/bin/env bash
-exec /opt/$pkg_name/frontend/$frontend_exec_name "\$@"
-EOF
-    chmod +x "$pkg_root/usr/local/bin/$bin_name"
-
-    cat <<EOF > "$pkg_root/usr/share/applications/$bin_name.desktop"
-[Desktop Entry]
-Name=${pkg_name^}
-Comment=$description
-Exec=/usr/local/bin/$bin_name
-Terminal=false
-Type=Application
-Categories=$categories
-EOF
-
-    dpkg-deb --build "$pkg_root" "$out_deb" >/dev/null
-}
+fi
 
 built_count=0
 skipped_no_version=0
@@ -427,12 +222,31 @@ for repo_dir in "$REPOS_ROOT"/*/; do
     rc=0
     case "$ptype" in
         flutter)
-            build_flutter_deb "$repo_dir" "$pkg_name" "$version" "$pbin" "$pcat" "$pdesc"
-            rc=$?
+            if declare -f build_flutter_deb >/dev/null 2>&1; then
+                build_flutter_deb "$repo_dir" "$pkg_name" "$version" "$pbin" "$pcat" "$pdesc"
+                rc=$?
+            else
+                echo "${C_RED}❌ [$pkg_name] Builder function 'build_flutter_deb' not loaded.${C_RESET}" >&2
+                rc=1
+            fi
             ;;
         upupa-bundle)
-            build_upupa_combined_deb "$repo_dir" "$pkg_name" "$version" "$pbin" "$pcat" "$pdesc"
-            rc=$?
+            if declare -f build_upupa_combined_deb >/dev/null 2>&1; then
+                build_upupa_combined_deb "$repo_dir" "$pkg_name" "$version" "$pbin" "$pcat" "$pdesc"
+                rc=$?
+            else
+                echo "${C_RED}❌ [$pkg_name] Builder function 'build_upupa_combined_deb' not loaded.${C_RESET}" >&2
+                rc=1
+            fi
+            ;;
+        humanager-bundle)
+            if declare -f build_humanager_combined_deb >/dev/null 2>&1; then
+                build_humanager_combined_deb "$repo_dir" "$pkg_name" "$version" "$pbin" "$pcat" "$pdesc"
+                rc=$?
+            else
+                echo "${C_RED}❌ [$pkg_name] Builder function 'build_humanager_combined_deb' not loaded.${C_RESET}" >&2
+                rc=1
+            fi
             ;;
         *)
             echo "${C_YELLOW}⚠️  [$pkg_name] Unknown type '$ptype'${C_RESET}"
