@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1] - 2026-12-07
+
+### Added
+- Added `datapackverse` (`v0.5.0`), `dpic` (`v0.7.0`), and `residname` (`v0.2.0`) Flutter targets to `ecosystem-build/targets.conf`.
+
+### Changed
+- Bumped `VERSION` to `0.5.1`.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added
