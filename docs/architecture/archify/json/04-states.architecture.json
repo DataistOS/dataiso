@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DataistOS dataiso — Target, ISO & Init Lifecycles",
+    "subtitle": "Target evaluation outcomes, workspace/ISO build states, and runtime init lifecycle",
+    "output": "html/04-states.html"
+  },
+  "components": [
+    {
+      "id": "t_discovered",
+      "type": "external",
+      "label": "Repo Discovered",
+      "sublabel": "Scanned under REPOS_ROOT",
+      "pos": [
+        40,
+        80
+      ],
+      "size": [
+        210,
+        65
+      ],
+      "tag": "target state"
+    },
+    {
+      "id": "t_skipped",
+      "type": "backend",
+      "label": "Skipped / Unconfigured",
+      "sublabel": "NO_VERSION · UNCONFIGURED · DISABLED",
+      "pos": [
+        315,
+        80
+      ],
+      "size": [
+        235,
+        65
+      ],
+      "tag": "target state"
+    },
+    {
+      "id": "t_built",
+      "type": "frontend",
+      "label": "BUILT (.deb Ready)",
+      "sublabel": "Builder rc=0 in artifacts/deb/",
+      "pos": [
+        615,
+        80
+      ],
+      "size": [
+        215,
+        65
+      ],
+      "tag": "target state"
+    },
+    {
+      "id": "t_failed",
+      "type": "messagebus",
+      "label": "FAILED",
+      "sublabel": "Builder rc!=0 reported",
+      "pos": [
+        895,
+        80
+      ],
+      "size": [
+        205,
+        65
+      ],
+      "tag": "target state"
+    },
+    {
+      "id": "a_clean",
+      "type": "backend",
+      "label": "Clean Workspace",
+      "sublabel": "work/ & out/ reset",
+      "pos": [
+        40,
+        210
+      ],
+      "size": [
+        210,
+        65
+      ],
+      "tag": "iso state"
+    },
+    {
+      "id": "a_iso",
+      "type": "cloud",
+      "label": "ISO Built in out/",
+      "sublabel": "mkarchiso output image",
+      "pos": [
+        315,
+        210
+      ],
+      "size": [
+        220,
+        65
+      ],
+      "tag": "iso state"
+    },
+    {
+      "id": "a_installed",
+      "type": "frontend",
+      "label": "Target OS Installed",
+      "sublabel": "Calamares installer complete",
+      "pos": [
+        615,
+        210
+      ],
+      "size": [
+        220,
+        65
+      ],
+      "tag": "iso state"
+    },
+    {
+      "id": "r_env",
+      "type": "backend",
+      "label": "Env & Log Init",
+      "sublabel": "init.sh main() setup",
+      "pos": [
+        40,
+        340
+      ],
+      "size": [
+        210,
+        65
+      ],
+      "tag": "runtime state"
+    },
+    {
+      "id": "r_dormuz",
+      "type": "frontend",
+      "label": "Dormuz Services Active",
+      "sublabel": "start_services() running",
+      "pos": [
+        315,
+        340
+      ],
+      "size": [
+        220,
+        65
+      ],
+      "tag": "runtime state"
+    },
+    {
+      "id": "r_logged",
+      "type": "cloud",
+      "label": "Logged to dataist-init.log",
+      "sublabel": "/var/log/dataist-init.log",
+      "pos": [
+        615,
+        340
+      ],
+      "size": [
+        225,
+        65
+      ],
+      "tag": "runtime state"
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "from": "t_discovered",
+      "to": "t_skipped",
+      "label": "Invalid / off",
+      "variant": "dashed"
+    },
+    {
+      "from": "t_discovered",
+      "to": "t_built",
+      "label": "rc=0",
+      "variant": "emphasis",
+      "labelAt": [
+        580,
+        60
+      ]
+    },
+    {
+      "from": "t_discovered",
+      "to": "t_failed",
+      "label": "rc!=0",
+      "variant": "dashed",
+      "labelAt": [
+        280,
+        58
+      ]
+    },
+    {
+      "from": "a_clean",
+      "to": "a_iso",
+      "label": "mkarchiso",
+      "variant": "emphasis"
+    },
+    {
+      "from": "a_iso",
+      "to": "a_installed",
+      "label": "Calamares",
+      "variant": "emphasis"
+    },
+    {
+      "from": "r_env",
+      "to": "r_dormuz",
+      "label": "start_services",
+      "variant": "emphasis"
+    },
+    {
+      "from": "r_dormuz",
+      "to": "r_logged",
+      "label": "Append log",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Target Evaluation States",
+      "items": [
+        "Repositories without valid VERSION, missing from targets.conf, or disabled are skipped cleanly",
+        "Enabled targets transition to BUILT on rc=0 or FAILED on non-zero builder exit"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Workspace & ISO States",
+      "items": [
+        "Resets previous work/ and out/ directories before building a fresh ISO via mkarchiso",
+        "Produces installable image media for Calamares target deployment"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Runtime Init States",
+      "items": [
+        "init.sh main() initializes environment/logging, starts Dormuz services, and records status in /var/log/dataist-init.log"
+      ]
+    }
+  ]
+}

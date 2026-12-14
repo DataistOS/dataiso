@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DataistOS dataiso — Packaging, ISO & Boot Flows",
+    "subtitle": "End-to-end execution across build-all-deb.sh, build.sh, mkarchiso, and init.sh",
+    "output": "html/03-flows.html"
+  },
+  "components": [
+    {
+      "id": "f1_conf",
+      "type": "backend",
+      "label": "Read Config & Builders",
+      "sublabel": "targets.conf · bundles.conf · builders/*.sh",
+      "pos": [
+        40,
+        80
+      ],
+      "size": [
+        240,
+        65
+      ],
+      "tag": "1. deb flow"
+    },
+    {
+      "id": "f1_scan",
+      "type": "backend",
+      "label": "Scan Repos & Build .deb",
+      "sublabel": "Validate VERSION · flutter / upupa / humanager",
+      "pos": [
+        345,
+        80
+      ],
+      "size": [
+        245,
+        65
+      ],
+      "tag": "1. deb flow"
+    },
+    {
+      "id": "f1_out",
+      "type": "cloud",
+      "label": "Emit .deb & Report",
+      "sublabel": "artifacts/deb/*.deb · build-report.txt",
+      "pos": [
+        655,
+        80
+      ],
+      "size": [
+        235,
+        65
+      ],
+      "tag": "1. deb flow"
+    },
+    {
+      "id": "f2_root",
+      "type": "backend",
+      "label": "build.sh Root & Sync",
+      "sublabel": "EUID=0 · SUDO_USER · sync-offline-repo.sh",
+      "pos": [
+        40,
+        210
+      ],
+      "size": [
+        240,
+        65
+      ],
+      "tag": "2. iso flow"
+    },
+    {
+      "id": "f2_iso",
+      "type": "cloud",
+      "label": "Clean Work & mkarchiso",
+      "sublabel": "Check mkarchiso · work/ & out/ · mkarchiso -v",
+      "pos": [
+        345,
+        210
+      ],
+      "size": [
+        245,
+        65
+      ],
+      "tag": "2. iso flow"
+    },
+    {
+      "id": "f3_boot",
+      "type": "external",
+      "label": "Boot & Overlay Layer",
+      "sublabel": "grub/syslinux · efiboot · airootfs · hooks",
+      "pos": [
+        40,
+        340
+      ],
+      "size": [
+        240,
+        65
+      ],
+      "tag": "3. boot flow"
+    },
+    {
+      "id": "f3_init",
+      "type": "frontend",
+      "label": "init.sh & Dormuz Runtime",
+      "sublabel": "dataist-setup · init.sh · setup.sh · bridge.sh",
+      "pos": [
+        345,
+        340
+      ],
+      "size": [
+        245,
+        65
+      ],
+      "tag": "3. boot flow"
+    },
+    {
+      "id": "f3_log",
+      "type": "messagebus",
+      "label": "Runtime Logs",
+      "sublabel": "/var/log/dataist-init.log",
+      "pos": [
+        655,
+        340
+      ],
+      "size": [
+        235,
+        65
+      ],
+      "tag": "3. boot flow"
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "from": "f1_conf",
+      "to": "f1_scan",
+      "label": "Load targets",
+      "variant": "emphasis"
+    },
+    {
+      "from": "f1_scan",
+      "to": "f1_out",
+      "label": "Write artifacts",
+      "variant": "emphasis",
+      "labelAt": [
+        620,
+        62
+      ]
+    },
+    {
+      "from": "f1_out",
+      "to": "f2_root",
+      "label": "Deb inputs",
+      "variant": "dashed",
+      "labelAt": [
+        620,
+        168
+      ]
+    },
+    {
+      "from": "f2_root",
+      "to": "f2_iso",
+      "label": "Offline repo",
+      "variant": "emphasis"
+    },
+    {
+      "from": "f2_iso",
+      "to": "f3_boot",
+      "label": "Boot ISO",
+      "variant": "emphasis"
+    },
+    {
+      "from": "f3_boot",
+      "to": "f3_init",
+      "label": "Systemd & scripts",
+      "variant": "emphasis",
+      "labelAt": [
+        312,
+        322
+      ]
+    },
+    {
+      "from": "f3_init",
+      "to": "f3_log",
+      "label": "Write log",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "1. .deb Packaging Flow",
+      "items": [
+        "build-all-deb.sh reads targets.conf, bundles.conf, and builders/*.sh across REPOS_ROOT",
+        "Validates VERSION, invokes the matching builder, and writes .deb packages plus build-report.txt"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "2. Offline Repo & ISO Flow",
+      "items": [
+        "build.sh verifies root privileges, runs .deb build as SUDO_USER, and syncs the offline package repo",
+        "Prepares clean work/ and out/ directories and runs mkarchiso -v when available"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "3. Boot & Runtime Init Flow",
+      "items": [
+        "Boots via grub/syslinux and efiboot with airootfs overlay, pacman-hooks, and dataist-setup.service",
+        "Executes init.sh, setup.sh, and bridge.sh to start Dormuz and log to /var/log/dataist-init.log"
+      ]
+    }
+  ]
+}

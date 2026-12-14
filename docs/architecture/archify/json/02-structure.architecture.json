@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DataistOS dataiso — Repository & Overlay Structure",
+    "subtitle": "Top-level orchestrators, ecosystem-build, offline cache, boot files, and airootfs overlay",
+    "output": "html/02-structure.html"
+  },
+  "components": [
+    {
+      "id": "top_files",
+      "type": "backend",
+      "label": "Root Config & Build",
+      "sublabel": "build.sh · profiledef.yaml · pacman.conf · packages.x86_64",
+      "pos": [
+        40,
+        80
+      ],
+      "size": [
+        240,
+        65
+      ],
+      "tag": "root"
+    },
+    {
+      "id": "eco_deb",
+      "type": "backend",
+      "label": "ecosystem-build/",
+      "sublabel": "build-all-deb.sh · targets.conf · bundles.conf · builders/",
+      "pos": [
+        40,
+        195
+      ],
+      "size": [
+        245,
+        65
+      ],
+      "tag": "deb pipeline"
+    },
+    {
+      "id": "artifacts_deb",
+      "type": "cloud",
+      "label": "ecosystem-build/artifacts/",
+      "sublabel": "deb/*.deb · build-report.txt",
+      "pos": [
+        40,
+        310
+      ],
+      "size": [
+        240,
+        65
+      ],
+      "tag": "artifacts"
+    },
+    {
+      "id": "pkg_boot",
+      "type": "cloud",
+      "label": "pkg-cache & Boot Layer",
+      "sublabel": "sync-offline-repo.sh · pacman-hooks/ · boot-files · efiboot",
+      "pos": [
+        375,
+        110
+      ],
+      "size": [
+        250,
+        65
+      ],
+      "tag": "repo & boot"
+    },
+    {
+      "id": "airootfs_etc",
+      "type": "external",
+      "label": "airootfs/etc",
+      "sublabel": "calamares/ · dataist-setup.service · sddm · mkinitcpio",
+      "pos": [
+        375,
+        245
+      ],
+      "size": [
+        245,
+        65
+      ],
+      "tag": "overlay etc"
+    },
+    {
+      "id": "airootfs_usr",
+      "type": "frontend",
+      "label": "airootfs/usr & var",
+      "sublabel": "init.sh · setup.sh · bridge.sh · sessions · dataist-repo",
+      "pos": [
+        705,
+        110
+      ],
+      "size": [
+        245,
+        65
+      ],
+      "tag": "runtime bins"
+    },
+    {
+      "id": "docs_arch",
+      "type": "external",
+      "label": "docs/architecture & Meta",
+      "sublabel": "archify/ · VERSION · CHANGELOG.md · README.md",
+      "pos": [
+        705,
+        245
+      ],
+      "size": [
+        240,
+        65
+      ],
+      "tag": "docs & meta"
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "from": "top_files",
+      "to": "eco_deb",
+      "label": "Invokes deb build",
+      "variant": "emphasis"
+    },
+    {
+      "from": "eco_deb",
+      "to": "artifacts_deb",
+      "label": "Writes .deb & report",
+      "variant": "emphasis"
+    },
+    {
+      "from": "top_files",
+      "to": "pkg_boot",
+      "label": "Offline repo & boot",
+      "variant": "emphasis",
+      "labelAt": [
+        332,
+        92
+      ]
+    },
+    {
+      "from": "pkg_boot",
+      "to": "airootfs_etc",
+      "label": "Hooks & config",
+      "variant": "dashed"
+    },
+    {
+      "from": "airootfs_etc",
+      "to": "airootfs_usr",
+      "label": "Systemd & Calamares",
+      "variant": "emphasis"
+    },
+    {
+      "from": "docs_arch",
+      "to": "top_files",
+      "label": "Release & specs",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Packaging & Artifacts",
+      "items": [
+        "ecosystem-build pairs targets.conf and bundles.conf with flutter.sh, upupa-bundle.sh, and humanager-bundle.sh",
+        "Outputs .deb packages and build-report.txt under ecosystem-build/artifacts/"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Offline Repo & Boot Overlay",
+      "items": [
+        "pkg-cache/sync-offline-repo.sh prepares local repository packages alongside pacman-hooks/",
+        "boot-files/ (grub.cfg, syslinux.cfg) and efiboot/ handle BIOS/UEFI boot"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "airootfs Runtime Layer",
+      "items": [
+        "airootfs/etc configures Calamares modules/branding and dataist-setup.service",
+        "airootfs/usr/local/bin provides init.sh, setup.sh, and bridge.sh"
+      ]
+    }
+  ]
+}

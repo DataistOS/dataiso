@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DataistOS dataiso — Ecosystem & Factory Context",
+    "subtitle": "Sibling Dataist repositories, .deb packaging, offline repo sync, Archiso ISO, and live OS",
+    "output": "html/01-context.html"
+  },
+  "components": [
+    {
+      "id": "core_bundles",
+      "type": "backend",
+      "label": "Core Bundles",
+      "sublabel": "upupa · humanager",
+      "pos": [
+        40,
+        80
+      ],
+      "size": [
+        210,
+        65
+      ],
+      "tag": "REPOS_ROOT"
+    },
+    {
+      "id": "flutter_apps",
+      "type": "frontend",
+      "label": "Flutter & Dart Apps",
+      "sublabel": "daftarche · datapack · datapackverse · dpic · estahban_city",
+      "pos": [
+        40,
+        190
+      ],
+      "size": [
+        230,
+        65
+      ],
+      "tag": "REPOS_ROOT"
+    },
+    {
+      "id": "asha_base",
+      "type": "external",
+      "label": "Asha Design & Archiso Base",
+      "sublabel": "Theme tokens & Arch Linux base",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        225,
+        65
+      ],
+      "tag": "design & base"
+    },
+    {
+      "id": "eco_build",
+      "type": "backend",
+      "label": "ecosystem-build",
+      "sublabel": "targets.conf · bundles.conf · builders/*.sh",
+      "pos": [
+        345,
+        130
+      ],
+      "size": [
+        235,
+        65
+      ],
+      "tag": "deb factory"
+    },
+    {
+      "id": "build_orch",
+      "type": "backend",
+      "label": "build.sh (Root Orchestrator)",
+      "sublabel": "Requires root · runs as SUDO_USER",
+      "pos": [
+        345,
+        250
+      ],
+      "size": [
+        235,
+        65
+      ],
+      "tag": "orchestrator"
+    },
+    {
+      "id": "pkg_cache",
+      "type": "cloud",
+      "label": "pkg-cache & OS Overlay",
+      "sublabel": "sync-offline-repo.sh · profiledef.yaml · airootfs/",
+      "pos": [
+        655,
+        130
+      ],
+      "size": [
+        240,
+        65
+      ],
+      "tag": "iso build"
+    },
+    {
+      "id": "live_os",
+      "type": "frontend",
+      "label": "ISO & Installed Dataist OS",
+      "sublabel": "out/*.iso · Calamares · dataist-setup · init.sh",
+      "pos": [
+        970,
+        130
+      ],
+      "size": [
+        240,
+        65
+      ],
+      "tag": "runtime"
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "from": "core_bundles",
+      "to": "eco_build",
+      "label": "Bundle sources",
+      "variant": "emphasis"
+    },
+    {
+      "from": "flutter_apps",
+      "to": "eco_build",
+      "label": "App sources",
+      "variant": "emphasis",
+      "labelAt": [
+        310,
+        212
+      ]
+    },
+    {
+      "from": "asha_base",
+      "to": "pkg_cache",
+      "label": "Theme & base",
+      "variant": "dashed"
+    },
+    {
+      "from": "build_orch",
+      "to": "eco_build",
+      "label": "BUILD_DEB_ECOSYSTEM",
+      "variant": "emphasis"
+    },
+    {
+      "from": "build_orch",
+      "to": "pkg_cache",
+      "label": "Sync & mkarchiso",
+      "variant": "emphasis"
+    },
+    {
+      "from": "pkg_cache",
+      "to": "live_os",
+      "label": "ISO & installer",
+      "variant": "emphasis",
+      "labelAt": [
+        935,
+        108
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Ecosystem Packaging",
+      "items": [
+        "Builds .deb packages for core bundles (upupa, humanager) and Flutter/Dart apps under REPOS_ROOT",
+        "Records results in ecosystem-build/artifacts/build-report.txt"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Offline Repo & Archiso ISO",
+      "items": [
+        "Syncs offline package cache via pkg-cache/sync-offline-repo.sh",
+        "Assembles airootfs, boot-files, efiboot, and pacman-hooks into out/ ISO images"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Target OS Runtime",
+      "items": [
+        "Installs via Calamares and initializes with dataist-setup.service, init.sh, setup.sh, and Dormuz"
+      ]
+    }
+  ]
+}

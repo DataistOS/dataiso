@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DataistOS dataiso — Dependency & Layer Tree",
+    "subtitle": "Trunk-to-canopy architecture tree from core build orchestration to boot, overlay, and runtime",
+    "output": "html/05-tree.html"
+  },
+  "components": [
+    {
+      "id": "trunk_orchestrator",
+      "type": "backend",
+      "label": "Trunk: build.sh & Core Config",
+      "sublabel": "profiledef.yaml · pacman.conf · packages.x86_64 · VERSION",
+      "pos": [445, 340],
+      "size": [270, 65],
+      "tag": "Layer 0 · Trunk"
+    },
+    {
+      "id": "branch_deb_factory",
+      "type": "backend",
+      "label": "ecosystem-build",
+      "sublabel": "build-all-deb.sh · targets.conf · bundles.conf · builders/",
+      "pos": [165, 235],
+      "size": [240, 65],
+      "tag": "Layer 1 · Branch"
+    },
+    {
+      "id": "branch_pkg_cache",
+      "type": "cloud",
+      "label": "pkg-cache & Hooks",
+      "sublabel": "sync-offline-repo.sh · repo/ · pacman-hooks/*.hook",
+      "pos": [460, 235],
+      "size": [240, 65],
+      "tag": "Layer 1 · Branch"
+    },
+    {
+      "id": "branch_boot_layer",
+      "type": "external",
+      "label": "Boot & EFI Layer",
+      "sublabel": "boot-files/ (grub.cfg, syslinux.cfg) · efiboot/",
+      "pos": [755, 235],
+      "size": [240, 65],
+      "tag": "Layer 1 · Branch"
+    },
+    {
+      "id": "bough_deb_artifacts",
+      "type": "cloud",
+      "label": "deb Artifacts & Report",
+      "sublabel": "artifacts/deb/*.deb · build-report.txt",
+      "pos": [125, 130],
+      "size": [225, 65],
+      "tag": "Layer 2 · Bough"
+    },
+    {
+      "id": "bough_airootfs_etc",
+      "type": "external",
+      "label": "airootfs/etc & Calamares",
+      "sublabel": "calamares/ · dataist-setup.service · sddm · mkinitcpio",
+      "pos": [460, 130],
+      "size": [245, 65],
+      "tag": "Layer 2 · Bough"
+    },
+    {
+      "id": "bough_docs_archify",
+      "type": "external",
+      "label": "Architecture & Docs",
+      "sublabel": "docs/architecture/archify/ · CHANGELOG.md · README.md",
+      "pos": [795, 130],
+      "size": [235, 65],
+      "tag": "Layer 2 · Bough"
+    },
+    {
+      "id": "canopy_runtime_init",
+      "type": "frontend",
+      "label": "Runtime Init & Dormuz",
+      "sublabel": "usr/local/bin/init.sh · setup.sh · bridge.sh · dataist-init.log",
+      "pos": [445, 25],
+      "size": [275, 65],
+      "tag": "Layer 3 · Canopy"
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "from": "branch_deb_factory",
+      "to": "trunk_orchestrator",
+      "label": "Invoked by build.sh",
+      "variant": "emphasis",
+      "labelAt": [285, 315]
+    },
+    {
+      "from": "branch_pkg_cache",
+      "to": "trunk_orchestrator",
+      "label": "Offline repo sync",
+      "variant": "emphasis",
+      "labelAt": [610, 315]
+    },
+    {
+      "from": "branch_boot_layer",
+      "to": "trunk_orchestrator",
+      "label": "ISO boot media",
+      "variant": "dashed",
+      "labelAt": [765, 315]
+    },
+    {
+      "from": "bough_deb_artifacts",
+      "to": "branch_deb_factory",
+      "label": "Built packages",
+      "variant": "emphasis",
+      "labelAt": [110, 208]
+    },
+    {
+      "from": "bough_airootfs_etc",
+      "to": "branch_pkg_cache",
+      "label": "Overlay & hooks",
+      "variant": "emphasis",
+      "labelAt": [585, 208]
+    },
+    {
+      "from": "bough_docs_archify",
+      "to": "branch_boot_layer",
+      "label": "Release & specs",
+      "variant": "dashed",
+      "labelAt": [865, 208]
+    },
+    {
+      "from": "canopy_runtime_init",
+      "to": "bough_airootfs_etc",
+      "label": "Systemd & installer",
+      "variant": "emphasis",
+      "labelAt": [595, 102]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Layer 0–1 · Trunk & Primary Branches",
+      "items": [
+        "build.sh anchors ISO assembly alongside ecosystem-build, pkg-cache/pacman-hooks, and boot-files/efiboot"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Layer 2 · Artifacts, Overlay & Docs",
+      "items": [
+        "Connects compiled .deb artifacts, airootfs/etc + Calamares configuration, and Archify architecture views"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Layer 3 · Canopy Runtime",
+      "items": [
+        "Culminates in live/installed runtime scripts (init.sh, setup.sh, bridge.sh) and Dormuz initialization"
+      ]
+    }
+  ]
+}

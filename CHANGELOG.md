@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.2] - 2026-12-14
+
+### Added
+- **Archify Architecture Build Pipeline (`docs/architecture/archify/archify-build.sh`)**: Automated validation (`validate architecture --quality showcase --json`) and HTML delivery (`deliver architecture --quality showcase --json`) for architecture views (`01-context`, `02-structure`, `03-flows`, `04-states`, and `dataiso`), plus `index.html` generation and a formatted build summary report.
+- **Interactive Atlas 3D Tree View (`docs/architecture/archify/build-05-tree.py`)**: Added a standalone Python generator producing an interactive HTML/Canvas 3D point-cloud tree visualization (`05-tree.html`) for DataistOS (`196 tools · 17 categories`), featuring dependency layers (`Layer 0 · foundations` through `Layer 3`), branch connections toward the trunk (`Foundation`), interactive rotation/zoom/selection, findings inspection, coupling metrics (`fan-in / fan-out`), and grouped tool selection chips.
+
+### Changed
+- **Documentation & Build Automation**: Documented `archify-build.sh` and `build-05-tree.py` with Google-style comments/docstrings, refined 3D tree layout spacing, and bumped `VERSION` to `0.5.2`.
+
+### Removed
+- **Legacy Markdown & Mermaid Architecture Artifacts**: Removed superseded `docs/architecture/01-context.md`, `docs/architecture/02-structure.md`, `docs/architecture/03-flows.md`, `docs/architecture/04-states.md`, and the `docs/architecture/mermaid/` directory in favor of the Archify and Atlas 3D pipeline.
+
 ## [0.5.1] - 2026-12-07
 
 ### Added

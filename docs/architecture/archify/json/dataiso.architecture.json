@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DataistOS dataiso — Architecture Overview",
+    "subtitle": "Ecosystem .deb packaging, offline package cache, Archiso ISO build, and runtime setup",
+    "output": "html/dataiso.html"
+  },
+  "components": [
+    {
+      "id": "sibling_repos",
+      "type": "external",
+      "label": "Sibling Dataist Repos",
+      "sublabel": "upupa · humanager · Flutter/Dart apps · Asha",
+      "pos": [
+        40,
+        175
+      ],
+      "size": [
+        225,
+        65
+      ],
+      "tag": "REPOS_ROOT"
+    },
+    {
+      "id": "eco_build",
+      "type": "backend",
+      "label": "ecosystem-build",
+      "sublabel": "build-all-deb.sh · targets.conf · bundles.conf · builders/",
+      "pos": [
+        335,
+        110
+      ],
+      "size": [
+        240,
+        65
+      ],
+      "tag": "deb pipeline"
+    },
+    {
+      "id": "build_sh",
+      "type": "backend",
+      "label": "build.sh & Archiso",
+      "sublabel": "profiledef.yaml · pacman.conf · packages.x86_64 · work/out",
+      "pos": [
+        335,
+        235
+      ],
+      "size": [
+        240,
+        65
+      ],
+      "tag": "iso factory"
+    },
+    {
+      "id": "pkg_overlay",
+      "type": "cloud",
+      "label": "pkg-cache & airootfs",
+      "sublabel": "sync-offline-repo.sh · pacman-hooks · boot-files · calamares",
+      "pos": [
+        645,
+        110
+      ],
+      "size": [
+        245,
+        65
+      ],
+      "tag": "offline & live"
+    },
+    {
+      "id": "runtime_docs",
+      "type": "frontend",
+      "label": "Runtime & Archify Docs",
+      "sublabel": "init.sh · setup.sh · Dormuz · docs/architecture/archify/",
+      "pos": [
+        645,
+        235
+      ],
+      "size": [
+        245,
+        65
+      ],
+      "tag": "runtime & docs"
+    }
+  ],
+  "boundaries": [],
+  "connections": [
+    {
+      "from": "sibling_repos",
+      "to": "eco_build",
+      "label": "Source & bundles",
+      "variant": "emphasis"
+    },
+    {
+      "from": "sibling_repos",
+      "to": "build_sh",
+      "label": "Base & theme",
+      "variant": "dashed"
+    },
+    {
+      "from": "eco_build",
+      "to": "pkg_overlay",
+      "label": "Artifacts & repo",
+      "variant": "emphasis",
+      "labelAt": [
+        610,
+        92
+      ]
+    },
+    {
+      "from": "build_sh",
+      "to": "pkg_overlay",
+      "label": "ISO overlay",
+      "variant": "emphasis"
+    },
+    {
+      "from": "pkg_overlay",
+      "to": "runtime_docs",
+      "label": "Boot & init",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Packaging & ISO Pipeline",
+      "items": [
+        "Builds .deb packages via ecosystem-build and orchestrates offline repo sync + mkarchiso via build.sh"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Live & Installed System",
+      "items": [
+        "Combines airootfs, pacman-hooks, boot-files, efiboot, and Calamares with init.sh, setup.sh, and Dormuz"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Architecture Views",
+      "items": [
+        "Maintains 01-context, 02-structure, 03-flows, 04-states, and dataiso under docs/architecture/archify/"
+      ]
+    }
+  ]
+}
